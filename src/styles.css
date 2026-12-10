@@ -1,0 +1,288 @@
+:root {
+  --sky: #87CEEB;
+  --sky-deep: #5BB8E8;
+  --sea: #6EC6E8;
+  --land: #FDF6E3;
+  --land-border: #1a1a1a;
+  --player: #E5484D;
+  --player-dark: #B5303A;
+  --gold: #FFC93C;
+  --gold-dark: #E8A800;
+  --panel: #FFF9EA;
+  --panel-dark: #F3E5C3;
+  --ink: #22221F;
+  --green: #58B368;
+  --green-dark: #3D8C4A;
+  --red: #E5484D;
+  --red-dark: #B5303A;
+  --blue: #4C9BE8;
+  --blue-dark: #2E6FB5;
+  --orange: #F59E0B;
+  --stroke: 3px;
+  --radius: 16px;
+  --shadow: 0 4px 0 rgba(0, 0, 0, 0.25);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* блокируем pull-to-refresh и системный свайп на всей странице,
+   кроме списков, которые прокручиваются сами */
+html {
+  overscroll-behavior: none;
+  touch-action: pan-x pan-y;
+}
+
+body {
+  overscroll-behavior: none;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Rubik', system-ui, sans-serif;
+  background: #5BB8E8;
+  color: var(--ink);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+.font-display {
+  font-family: 'Baloo 2', 'Rubik', sans-serif;
+}
+
+/* ---------- Cartoon elements ---------- */
+.cartoon-btn {
+  font-family: 'Baloo 2', sans-serif;
+  font-weight: 800;
+  border: var(--stroke) solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: 0 4px 0 var(--ink);
+  cursor: pointer;
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+  padding: 12px 20px;
+  font-size: 18px;
+  line-height: 1.2;
+  color: var(--ink);
+  background: var(--panel);
+  outline: none;
+  user-select: none;
+}
+.cartoon-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+.cartoon-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.2);
+}
+.cartoon-btn.gold { background: var(--gold); }
+.cartoon-btn.green { background: var(--green); color: #fff; }
+.cartoon-btn.red { background: var(--red); color: #fff; }
+.cartoon-btn.blue { background: var(--blue); color: #fff; }
+.cartoon-btn.small { padding: 6px 12px; font-size: 14px; border-radius: 10px; border-width: 2px; box-shadow: 0 3px 0 var(--ink); }
+
+.cartoon-panel {
+  background: var(--panel);
+  border: var(--stroke) solid var(--ink);
+  border-radius: 20px;
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.25);
+}
+
+/* Big cartoon numbers with dark outline */
+.big-num {
+  font-family: 'Baloo 2', sans-serif;
+  font-weight: 800;
+  color: #fff;
+  text-shadow:
+    -2px -2px 0 var(--ink), 2px -2px 0 var(--ink),
+    -2px 2px 0 var(--ink), 2px 2px 0 var(--ink),
+    -2px 0 0 var(--ink), 2px 0 0 var(--ink),
+    0 -2px 0 var(--ink), 0 2px 0 var(--ink),
+    0 3px 0 var(--ink);
+  letter-spacing: 0.5px;
+}
+
+.coin-icon {
+  display: inline-block;
+  vertical-align: middle;
+  filter: drop-shadow(1px 1px 0 rgba(0,0,0,0.4));
+}
+
+/* Star rating */
+.star {
+  color: var(--gold);
+  text-shadow: 0 0 2px rgba(0,0,0,0.4);
+}
+.star.empty { color: rgba(0,0,0,0.2); }
+
+/* Progress bars */
+.bar-outer {
+  background: rgba(0, 0, 0, 0.15);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  overflow: hidden;
+  height: 22px;
+  position: relative;
+}
+.bar-inner {
+  height: 100%;
+  background: linear-gradient(180deg, #7ED957 0%, #58B368 100%);
+  border-radius: 999px;
+  transition: width 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.bar-inner.gold {
+  background: linear-gradient(180deg, #FFD966 0%, var(--gold-dark) 100%);
+}
+.bar-inner.blue {
+  background: linear-gradient(180deg, #6FB7F0 0%, var(--blue-dark) 100%);
+}
+
+/* Pop animation for purchases */
+@keyframes pop-in {
+  0% { transform: scale(0.6); opacity: 0; }
+  70% { transform: scale(1.08); }
+  100% { transform: scale(1); opacity: 1; }
+}
+.pop-in { animation: pop-in 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+@keyframes float-up {
+  0% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(-40px); opacity: 0; }
+}
+.float-up {
+  animation: float-up 1s ease-out forwards;
+  pointer-events: none;
+}
+
+@keyframes bounce-soft {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+.bounce-soft {
+  animation: bounce-soft 2.5s ease-in-out infinite;
+}
+
+@keyframes wiggle {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(2deg); }
+}
+.wiggle { animation: wiggle 1.5s ease-in-out infinite; }
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 201, 60, 0.7); }
+  50% { box-shadow: 0 0 0 10px rgba(255, 201, 60, 0); }
+}
+.pulse-glow { animation: pulse-glow 1.8s infinite; }
+
+/* Title screen */
+.title-bg {
+  background: linear-gradient(180deg, var(--sky) 0%, #B8E3F5 100%);
+}
+
+/* Scrollbar */
+.scrollable {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0,0,0,0.3) transparent;
+}
+.scrollable::-webkit-scrollbar { width: 6px; }
+.scrollable::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.3); border-radius: 3px; }
+
+/* Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 16px;
+}
+.modal-content {
+  max-width: 420px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+/* Map styles */
+.map-container {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #A8DCEF 0%, #7FC4E4 100%);
+  cursor: grab;
+}
+.map-container:active { cursor: grabbing; }
+.country-path {
+  stroke: #1a1a1a;
+  stroke-width: 0.7;
+  stroke-linejoin: round;
+  transition: fill 0.4s ease;
+  cursor: pointer;
+}
+.country-path.player-owned {
+  fill: var(--player);
+}
+.country-path.conquered {
+  fill: #C73E42;
+}
+
+/* countryball flag image inside circle */
+.countryball-img {
+  border-radius: 50%;
+  border: 2px solid #1a1a1a;
+  object-fit: cover;
+  background: #fff;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+}
+.countryball-eyes {
+  position: absolute;
+  top: 30%;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 26%;
+  pointer-events: none;
+}
+.countryball-eye {
+  width: 18%;
+  aspect-ratio: 1;
+  background: #fff;
+  border: 1.5px solid #1a1a1a;
+  border-radius: 50%;
+  position: relative;
+}
+.countryball-eye::after {
+  content: '';
+  position: absolute;
+  width: 50%;
+  height: 50%;
+  background: #1a1a1a;
+  border-radius: 50%;
+  top: 25%;
+  left: 25%;
+}
+
+/* Flag images use flagcdn.com; fail-safe hides broken icons */
+img.countryball-flag {
+  display: block;
+  object-fit: cover;
+}
