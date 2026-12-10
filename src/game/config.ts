@@ -72,8 +72,8 @@ export const GOODS_MAP: Record<GoodId, GoodDef> = Object.fromEntries(
   GOODS.map((g) => [g.id, g]),
 ) as Record<GoodId, GoodDef>;
 
-export const GOODS_CYCLE_SECONDS = 540; // 9 минут
-export const GOODS_PER_CYCLE = 100;
+export const GOODS_CYCLE_SECONDS = 300; // 5 минут, отсчёт — с прокачки фермы/завода до 3 уровня
+export const GOODS_PER_CYCLE = 50; // 50 единиц одного случайного товара
 export const CONVOY_BATCH = 12;
 
 // Доход в монетах в секунду; цены — стоимость перехода на уровень

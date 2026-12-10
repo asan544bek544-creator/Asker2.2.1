@@ -18,8 +18,7 @@ import {
   LEASE_MAX_SECONDS,
   STARTING_COINS,
   type GoodId,
-} from './config';
-import type { BranchId, PlayerState, SaveState } from './types';
+} from './config';import type { BranchId, PlayerState, SaveState } from './types';
 
 // Countries with sea access (navy allowed). Based on geography.
 const LANDLOCKED = new Set([
@@ -46,7 +45,7 @@ export function createInitialPlayer(countryName: string): PlayerState {
     factoryLevel: 0,
     railway: false,
     goods: { wheat: 0, steel: 0, oil: 0, electronics: 0 },
-    goodsTimer: GOODS_CYCLE_SECONDS,
+    goodsTimer: 0, // отсчёт стартует при прокачке фермы/завода до 3 уровня
     lease: null,
     leaseCooldown: 90 + Math.floor(Math.random() * 120),
   };
@@ -130,30 +129,24 @@ export function canUpgrade(kind: 'tax' | 'farm' | 'factory', level: number): boo
   return level < 3;
 }
 
-export function produceGoods(state: PlayerState): Partial<Record<GoodId, number>> {
-  const produced: Partial<Record<GoodId, number>> = {};
-  if (state.farmLevel >= 3) {
-    produced.wheat = GOODS_PER_CYCLE;
-  }
-  if (state.factoryLevel >= 3) {
-    produced.steel = GOODS_PER_CYCLE;
-    produced.oil = GOODS_PER_CYCLE;
-    produced.electronics = GOODS_PER_CYCLE;
-  }
-  for (const [k, v] of Object.entries(produced)) {
-    state.goods[k as GoodId] = (state.goods[k as GoodId] ?? 0) + (v as number);
-  }
-  return produced;
+export function productionReady(state: PlayerState): boolean {
+  return state.farmLevel >= 3 || state.factoryLevel >= 3;
 }
 
-export function goodsFromFactory(state: PlayerState): GoodId[] {
+export function eligibleGoods(state: PlayerState): GoodId[] {
   const out: GoodId[] = [];
+  if (state.farmLevel >= 3) out.push('wheat');
   if (state.factoryLevel >= 3) out.push('steel', 'oil', 'electronics');
   return out;
 }
 
-export function farmGoods(state: PlayerState): GoodId[] {
-  return state.farmLevel >= 3 ? ['wheat'] : [];
+// каждая партия — 50 единиц одного случайного товара из доступных
+export function produceGoods(state: PlayerState): Partial<Record<GoodId, number>> {
+  const pool = eligibleGoods(state);
+  if (!pool.length) return {};
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  state.goods[pick] = (state.goods[pick] ?? 0) + GOODS_PER_CYCLE;
+  return { [pick]: GOODS_PER_CYCLE };
 }
 
 export interface ConvoyResult {
@@ -176,6 +169,11 @@ export function sendConvoy(state: PlayerState, good: GoodId): ConvoyResult | nul
 }
 
 export function tickProduction(state: PlayerState, dt: number): Partial<Record<GoodId, number>> | null {
+  if (!productionReady(state)) {
+    // до прокачки таймер стоит на полном цикле; отсчёт пойдёт с момента прокачки до 3 уровня
+    state.goodsTimer = GOODS_CYCLE_SECONDS;
+    return null;
+  }
   state.goodsTimer -= dt;
   if (state.goodsTimer <= 0) {
     state.goodsTimer = GOODS_CYCLE_SECONDS;

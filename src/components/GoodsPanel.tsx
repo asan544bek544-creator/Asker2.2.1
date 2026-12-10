@@ -1,4 +1,4 @@
-import { GOODS, type GoodId } from '../game/config';
+import { GOODS, GOODS_CYCLE_SECONDS, type GoodId } from '../game/config';
 import type { PlayerState } from '../game/types';
 import { sendConvoy } from '../game/logic';
 import { Coin } from './ArmyPanel';
@@ -23,7 +23,7 @@ export default function GoodsPanel({ state, onSend, onAcceptLease, convoyFlash }
         <div className="bar-outer" style={{ marginTop: 6 }}>
           <div
             className="bar-inner blue"
-            style={{ width: `${100 - (state.goodsTimer / 540) * 100}%` }}
+            style={{ width: `${100 - (state.goodsTimer / GOODS_CYCLE_SECONDS) * 100}%` }}
           />
         </div>
       </div>
