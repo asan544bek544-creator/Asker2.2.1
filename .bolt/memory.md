@@ -17,13 +17,17 @@
 
 ## Decisions, constraints & rationale
 
-- Root cause of lost progress: project contained DB migration files but they were never applied — database had no tables, so all saves failed silently. Fixed by applying the schema: a game-save(s) table and a players/leaderboard table, with RLS policies and permissions verified.
-- Session persistence implemented: app checks on startup whether the user is already registered/authenticated and skips the registration window; existing saves load automatically.
-- Project files live in repo root (were unpacked from a nested folder) — edit paths accordingly.
-- Any persistence fix requires rebuilding the APK; old installed builds keep the broken behavior.
+- Root cause of lost progress (first incident): DB migration files existed but were never applied — database had no tables, so all saves failed silently. Fixed by applying schema: a game-save(s) table and a players/leaderboard table, with RLS policies and permissions verified.
+- Root cause (second incident): the saves table retained a legacy required `slot` column the new game never passed, so every save insert failed silently; account rows (separate table) persisted, causing "account saved, country/coins/army lost." Fixed by dropping the `slot` requirement; verified end-to-end with a live test (register → pick country → save → close → reload) using the same key as the game.
+- Silent save failures are a recurring risk — hidden error logs masked both incidents; future persistence bugs should be diagnosed with direct DB test queries reproducing the game's exact call order.
+- Session persistence: app checks on startup whether the user is already registered/authenticated and skips the registration window; existing saves load automatically.
+- Project files live in repo root (unpacked from a nested folder) — edit paths accordingly.
+- Any persistence fix requires rebuilding the APK; old installed builds keep broken behavior. User must be reminded to rebuild after each fix.
+- Lost progress from before the fixes is unrecoverable (never reached the DB) — do not promise restoration.
 
 ## Open questions & assumptions
 
 - Assumed autosave cadence (per action + 15s + on close) matches intended design; user hasn't confirmed.
 - Whether registration is tied to Supabase auth with a persistent session token (vs. local storage) is inferred but not explicitly verified by the user.
 - Leaderboard usage beyond the players/rating table is unconfirmed.
+- Second fix not yet verified on-device by the user — awaiting confirmation after APK rebuild (register, pick country, wait ~30s, fully close, reopen).
