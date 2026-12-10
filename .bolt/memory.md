@@ -28,8 +28,9 @@
   - Timer starts only when farm or factory is upgraded to level 3; runs full 5-minute cycles from that moment (no instant trigger on upgrade).
   - Every 5 minutes produces 50 units of one random good from available ones: farm lvl 3 → wheat; factory lvl 3 → steel, oil, or electronics; both → one of four.
   - Goods prices unchanged (explicitly kept as-is).
-  - Timer only ticks while game is running (documented limitation).
   - Removed unused legacy functions and a hardcoded 9-minute progress bar.
+- **Background idle rule (user request):** the whole game loop "sleeps" when the app is in background/closed — coins, goods timer, and rent all pause; no catch-up on return, resume from same point.
+- Time is now measured by real seconds (not frame/tick-based), so income stays accurate on slow/ throttled devices.
 
 ## Open questions & assumptions
 
@@ -37,3 +38,4 @@
 - Registration tied to persistent session token (Supabase auth) vs. local storage is inferred, not verified.
 - Leaderboard usage beyond the players/rating table is unconfirmed.
 - Whether the 50-unit batch amount and 5-minute interval feel balanced in practice — no feedback yet.
+- Whether pausing everything in background (instead of offline earnings) is the desired long-term design — user asked for it, but no balance feedback yet.

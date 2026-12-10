@@ -110,10 +110,22 @@ export default function App() {
     window.setTimeout(() => setToast(null), 2200);
   }, []);
 
-  // main game loop: 1s tick
+  // main game loop: 1s tick, frozen while the app is hidden — no income in background
+  const lastTickRef = useRef<number>(Date.now());
+
   useEffect(() => {
     if (screen !== 'play') return;
+    lastTickRef.current = Date.now();
     const iv = window.setInterval(() => {
+      if (document.hidden) {
+        // app in background: freeze the clock so nothing accrues
+        lastTickRef.current = Date.now();
+        return;
+      }
+      const now = Date.now();
+      // real elapsed visible time (capped) — intervals can be throttled
+      const dt = Math.min((now - lastTickRef.current) / 1000, 5);
+      lastTickRef.current = now;
       setState((prev) => {
         if (!prev) return prev;
         const next: SaveState = {
@@ -126,15 +138,15 @@ export default function App() {
           TAX_INCOME[next.player.taxLevel] +
           FARM_INCOME[next.player.farmLevel] +
           FACTORY_INCOME[next.player.factoryLevel];
-        next.player.coins += income;
+        next.player.coins += income * dt;
         // production goods
-        tickProduction(next.player, 1);
+        tickProduction(next.player, dt);
         // lease
-        const payout = tickLease(next.player, 1);
+        const payout = tickLease(next.player, dt);
         if (payout !== null) showToast(`💰 Аренда завершена: +${payout} монет!`);
         // lease offers
         if (next.player.railway && !next.player.lease?.active) {
-          next.player.leaseCooldown -= 1;
+          next.player.leaseCooldown -= dt;
           const offer = offerLease(next.player);
           if (offer) setLeaseOffer(offer);
         }
